@@ -1,0 +1,1155 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MatchFin GO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B1220; --surface:#101A2C; --card:#16233A; --card2:#1B2B46;
+  --line:#223350; --line2:#2C4066;
+  --text:#E8EEF7; --muted:#8CA0BC; --dim:#5F7392;
+  --mf:#00DC8C; --mf-dim:rgba(0,220,140,.14);
+  --amber:#F2B84B; --amber-dim:rgba(242,184,75,.14);
+  --red:#FF6363; --red-dim:rgba(255,99,99,.14);
+  --blue:#4EA0FF;
+  --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:#E7EAEE; color:var(--text);
+  font-family:'Arimo',system-ui,sans-serif; font-size:14px;
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh; padding:24px;
+}
+/* ---------- phone frame ---------- */
+.phone{
+  width:396px; height:820px; max-height:94vh;
+  background:#060A12; border-radius:38px; padding:9px;
+  border:1px solid #1C2A44; box-shadow:0 26px 70px rgba(15,23,42,.30);
+  position:relative; display:flex;
+}
+.display{
+  flex:1; min-width:0; background:var(--ink); color:var(--text);
+  border-radius:29px; overflow:hidden; position:relative;
+  display:flex; flex-direction:column;
+}
+@media (max-width:520px){
+  body{padding:0}
+  .phone{width:100%; height:100vh; height:100dvh; max-height:none; border-radius:0; border:none; box-shadow:none; padding:0}
+  .display{border-radius:0}
+}
+.statusbar{
+  height:46px; flex:none; display:flex; align-items:flex-end; justify-content:space-between;
+  padding:0 24px 6px; font-family:'Arimo',sans-serif; font-size:11px; color:var(--dim);
+}
+.screen{flex:1; display:none; flex-direction:column; overflow:hidden}
+.screen.on{display:flex}
+.scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 18px calc(40px + env(safe-area-inset-bottom)); scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ---------- shared ---------- */
+.brand{display:flex; align-items:center; gap:8px}
+.brand .mark{width:22px;height:22px}
+.brand .name{font-family:'Arimo';font-weight:700;font-size:16px;letter-spacing:-.02em}
+.brand .name b{color:var(--mf);font-weight:700}
+.eyebrow{font-family:'Arimo',sans-serif; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
+.btn{
+  border:none; cursor:pointer; font-family:'Arimo'; font-weight:600; font-size:15px;
+  border-radius:12px; padding:14px; width:100%; transition:transform .08s, opacity .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn-mf{background:var(--mf); color:#04110B}
+.btn-ghost{background:transparent; color:var(--muted); border:1px solid var(--line); font-size:13px; padding:10px}
+.btn[disabled]{opacity:.35; pointer-events:none}
+.chip-st{
+  display:inline-flex; align-items:center; gap:5px;
+  font-family:'Arimo',sans-serif; font-size:10px; font-weight:600;
+  padding:3px 8px; border-radius:99px; letter-spacing:.02em; white-space:nowrap;
+}
+.st-ok{background:var(--mf-dim); color:var(--mf)}
+.st-warn{background:var(--amber-dim); color:var(--amber)}
+.st-bad{background:var(--red-dim); color:var(--red)}
+.st-info{background:rgba(78,160,255,.14); color:var(--blue)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dot.ok{background:var(--mf)} .dot.warn{background:var(--amber)} .dot.bad{background:var(--red)}
+
+/* ---------- screen: home ---------- */
+#home .hero{padding:34px 22px 10px}
+#home h1{font-family:'Arimo'; font-size:24px; line-height:1.12; letter-spacing:-.03em; font-weight:700; margin:14px 0 8px}
+#home h1 em{font-style:normal; color:var(--mf)}
+#home .sub{color:var(--muted); font-size:13.5px; line-height:1.5}
+.cuit-box{margin:26px 22px 0; position:relative}
+.cuit-box input{
+  width:100%; background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  color:var(--text); font-family:'Arimo',sans-serif; font-size:16px;
+  padding:16px 16px 16px 44px; outline:none; transition:border-color .15s;
+}
+.cuit-box input:focus{border-color:var(--mf)}
+.cuit-box input::placeholder{color:var(--dim); font-size:14px}
+.cuit-box svg{position:absolute; left:15px; top:50%; transform:translateY(-50%); opacity:.5}
+.demo-lbl{margin:22px 22px 8px}
+.demo-cards{display:flex; flex-direction:column; gap:8px; margin:0 22px}
+.demo-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  padding:12px 14px; cursor:pointer; display:flex; align-items:center; gap:12px;
+  transition:border-color .15s, background .15s;
+}
+.demo-card:active{border-color:var(--mf)}
+.demo-card .avatar{
+  width:36px;height:36px;border-radius:10px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Arimo';font-weight:700;font-size:14px;
+}
+.demo-card .nm{font-weight:600;font-size:13.5px;letter-spacing:-.01em}
+.demo-card .mt{font-family:'Arimo',sans-serif;font-size:10.5px;color:var(--dim);margin-top:2px}
+.home-cta{padding:16px 22px 22px; margin-top:auto}
+
+/* ---------- screen: fetch (elicitación) ---------- */
+.fetch-head{padding:18px 20px 12px; border-bottom:1px solid var(--line); flex:none}
+.fetch-head .who{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px}
+.fetch-head .who .n{font-family:'Arimo'; font-weight:600; font-size:16px; letter-spacing:-.02em}
+.progress-wrap{margin-top:12px}
+.pbar{height:3px; background:var(--line); border-radius:99px; overflow:hidden}
+.pbar i{display:block; height:100%; width:0%; background:var(--mf); border-radius:99px; transition:width .6s ease}
+.pstage{
+  margin-top:8px; font-family:'Arimo',sans-serif; font-size:10.5px; color:var(--dim);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.pstage .stg::before{content:'▸ '; color:var(--mf)}
+.elicit-intro{
+  margin:16px 0 4px; background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:14px; font-size:13px; line-height:1.55; color:var(--text);
+}
+.elicit-intro b{color:var(--mf); font-weight:600}
+.sugg-row{display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 4px}
+.sugg{
+  background:transparent; border:1px dashed var(--line2); color:var(--muted);
+  border-radius:99px; padding:7px 12px; font-size:12px; cursor:pointer; font-family:'Arimo';
+  transition:all .15s;
+}
+.sugg:active{border-color:var(--mf); color:var(--mf)}
+.ticket{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:12px 14px; margin-top:10px; animation:pop .25s ease;
+  position:relative; overflow:hidden;
+}
+.ticket::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--line2)}
+.ticket.t-ok::before{background:var(--mf)}
+.ticket.t-warn::before{background:var(--amber)}
+.ticket.t-bad::before{background:var(--red)}
+.ticket .q{font-size:13.5px; line-height:1.45}
+.ticket .verdict{margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.ticket .note{font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.45}
+@keyframes pop{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.queue-count{
+  font-family:'Arimo',sans-serif; font-size:10px; color:var(--dim);
+  text-transform:uppercase; letter-spacing:.12em; margin:16px 0 2px;
+}
+
+/* ---------- screen: brief ---------- */
+.brief-head{padding:16px 20px 12px; border-bottom:1px solid var(--line); flex:none}
+.brief-head .row1{display:flex; align-items:center; justify-content:space-between}
+.brief-head .who{margin-top:8px}
+.brief-head .who .n{font-family:'Arimo'; font-weight:700; font-size:17px; letter-spacing:-.02em}
+.brief-head .who .c{font-family:'Arimo',sans-serif; font-size:11px; color:var(--dim); margin-top:2px}
+.tabs{display:flex; gap:6px; margin-top:12px}
+.tab{
+  flex:1; text-align:center; padding:8px; border-radius:9px; font-size:12.5px; font-weight:600;
+  color:var(--muted); background:transparent; border:1px solid var(--line); cursor:pointer;
+  font-family:'Arimo';
+}
+.tab.on{background:var(--mf-dim); color:var(--mf); border-color:transparent}
+.hl-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:14px; margin-top:10px; animation:pop .3s ease both;
+}
+.hl-card.starred{border-color:rgba(0,220,140,.4)}
+.hl-card .top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.hl-card .tt{font-family:'Arimo'; font-weight:600; font-size:13px; letter-spacing:-.01em; color:var(--muted)}
+.hl-card .big{font-family:'Arimo'; font-weight:700; font-size:22px; letter-spacing:-.02em; margin-top:4px}
+.hl-card .big small{font-size:13px; color:var(--muted); font-weight:500}
+.hl-card .desc{font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:6px}
+.hl-card .desc b{color:var(--text); font-weight:600}
+.you-asked{
+  font-family:'Arimo',sans-serif; font-size:9.5px; color:var(--mf);
+  letter-spacing:.08em; text-transform:uppercase;
+}
+.sema-strip{display:flex; gap:4px; margin-top:10px}
+.sema-strip .cell{flex:1; height:6px; border-radius:3px}
+.sema-legend{display:flex; gap:14px; margin-top:8px; font-family:'Arimo',sans-serif; font-size:10px; color:var(--dim)}
+.mini-table{width:100%; border-collapse:collapse; margin-top:8px; font-size:12px}
+.mini-table td{padding:6px 0; border-top:1px solid var(--line)}
+.mini-table td:last-child{text-align:right; font-family:'Arimo',sans-serif; font-size:11.5px}
+.mini-table tr:first-child td{border-top:none}
+
+/* chat */
+#chatlog{display:flex; flex-direction:column; gap:10px; padding-top:12px}
+.msg{max-width:86%; padding:11px 13px; border-radius:14px; font-size:13.5px; line-height:1.5; animation:pop .25s ease}
+.msg.user{align-self:flex-end; background:var(--card2); border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start; background:var(--card); border:1px solid var(--line); border-bottom-left-radius:4px}
+.msg.bot.queued-a{border-color:rgba(0,220,140,.35)}
+.msg .src{
+  display:block; margin-top:8px; padding-top:7px; border-top:1px solid var(--line);
+  font-family:'Arimo',sans-serif; font-size:9.5px; color:var(--dim); letter-spacing:.05em;
+}
+.msg.typing{color:var(--dim); font-family:'Arimo',sans-serif; font-size:12px}
+.msg .qtag{font-family:'Arimo',sans-serif;font-size:9.5px;color:var(--mf);letter-spacing:.08em;display:block;margin-bottom:4px}
+
+/* raw file */
+.raw-sec{margin-top:12px}
+.raw-sec .rh{
+  font-family:'Arimo'; font-weight:600; font-size:13px; color:var(--mf);
+  padding-bottom:6px; border-bottom:1px solid var(--line); margin-bottom:2px;
+}
+.raw-kv{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid rgba(34,51,80,.5); font-size:12px}
+.raw-kv .k{color:var(--muted)}
+.raw-kv .v{font-family:'Arimo',sans-serif; font-size:11.5px; text-align:right}
+.raw-kv .v.empty{color:var(--dim); font-style:italic}
+
+/* composer */
+.composer{
+  flex:none; padding:10px 14px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line);
+  display:flex; gap:8px; background:var(--ink);
+}
+.composer input{
+  flex:1; background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  color:var(--text); font-family:'Arimo'; font-size:14px; padding:12px 14px; outline:none;
+}
+.composer input:focus{border-color:var(--mf)}
+.composer button{
+  width:46px; flex:none; border-radius:12px; border:none; background:var(--mf); color:#04110B;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+.composer button:disabled{opacity:.35}
+.back{background:none; border:none; color:var(--dim); cursor:pointer; font-size:12px; font-family:'Arimo',sans-serif; padding:4px 0}
+.freshness{
+  display:flex; align-items:center; gap:6px; margin-top:8px;
+  font-family:'Arimo',sans-serif; font-size:10px; color:var(--dim);
+}
+
+/* ---------- logos oficiales ---------- */
+.brand .logo{display:none}
+.brand .logo svg{height:42px;width:auto;display:block}
+.phone:not([data-theme="light"]) .logo-dark{display:block}
+.phone[data-theme="light"] .logo-light{display:block}
+
+/* ---------- tema claro ---------- */
+.phone[data-theme="light"]{
+  --ink:#FFFFFF; --surface:#F3F5F8; --card:#FFFFFF; --card2:#EAF0F8;
+  --line:#E2E7EF; --line2:#C9D3E2;
+  --text:#0B1220; --muted:#5B6B84; --dim:#8A97AC;
+  --mf:#0BA26A; --mf-dim:rgba(11,162,106,.12);
+  --amber:#C98A16; --amber-dim:rgba(201,138,22,.13);
+  --red:#D64545; --red-dim:rgba(214,69,69,.12);
+  --blue:#2E7CD6;
+}
+.phone[data-theme="light"] .btn-mf{color:#fff}
+.phone[data-theme="light"] .composer button svg path{stroke:#fff}
+.phone[data-theme="light"] .msg.user{background:var(--card2)}
+.theme-t{background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;width:25px;height:25px;cursor:pointer;font-size:12px;line-height:1;padding:0}
+
+/* ---------- fuentes adicionales ---------- */
+.clip{width:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.clip .n{position:absolute;top:-5px;right:-5px;background:var(--mf);color:#04110B;font-size:9px;font-weight:700;border-radius:99px;min-width:15px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.phone[data-theme="light"] .clip .n{color:#fff}
+.sheet-veil{position:absolute;inset:0;background:rgba(4,8,16,.55);display:none;align-items:flex-end;z-index:50}
+.sheet-veil.on{display:flex}
+.sheet{width:100%;background:var(--surface);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:72%;overflow-y:auto;animation:pop .22s ease}
+.sheet h3{font-size:15px;font-weight:700}
+.sheet .hint{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.45}
+.sheet textarea{width:100%;min-height:88px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font-family:'Arimo';font-size:13px;padding:10px;outline:none;resize:vertical}
+.sheet textarea:focus{border-color:var(--mf)}
+.sheet .row{display:flex;gap:8px;margin-top:10px}
+.src-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12px}
+.src-item .kd{font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.src-item .rm{background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;padding:0 2px}
+
+/* ---------- modo voz ---------- */
+.mic{width:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mic.on{background:var(--mf);border-color:var(--mf);color:#04110B;animation:micpulse 1.4s infinite}
+.phone[data-theme="light"] .mic.on{color:#fff}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(0,220,140,.35)}50%{box-shadow:0 0 0 8px rgba(0,220,140,0)}}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="display">
+  <div class="statusbar"><span id="clock">09:41</span><span style="display:flex;align-items:center;gap:8px">MatchFin GO<button class="theme-t" id="themeBtn" title="Modo claro/oscuro">◐</button></span></div>
+
+  <!-- ============ HOME ============ -->
+  <div class="screen on" id="home">
+    <div class="hero">
+      <div class="brand">
+        <span class="logo logo-light"><svg id="mfLogoL" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="120 60 475 130">
+  
+  <defs>
+    <style>
+      .na0, .na1, .na2, .na3 {
+        fill: none;
+      }
+
+      .na0, .na2 {
+        stroke: #000;
+      }
+
+      .na0, .na3 {
+        stroke-linejoin: round;
+        stroke-width: 6.59px;
+      }
+
+      .na2 {
+        stroke-miterlimit: 10;
+        stroke-width: .34px;
+      }
+
+      .na3 {
+        stroke: #1be28c;
+      }
+    </style>
+  </defs>
+  <g>
+    <g>
+      <path d="M273.05,138.51c-.28.81-.58,1.78-.91,2.91-.32,1.12-.65,2.26-.97,3.41-.32,1.15-.61,2.2-.86,3.16-.37-1.52-.81-3.21-1.33-5.08-.52-1.87-1.03-3.7-1.54-5.5l-12.34-35.84h-14.61v59.34h9.77v-37.19c0-1.4-.04-3.17-.13-5.31-.08-2.13-.2-4.63-.34-7.5l4.25,14.45,12.34,35.55h7.75l12.26-35.55c.51-1.46,1.11-3.4,1.81-5.81.7-2.41,1.49-5.29,2.36-8.63-.11,2.58-.2,5.05-.27,7.39-.07,2.34-.11,4.15-.11,5.41v37.19h9.77v-59.34h-14.49l-12.42,36.94Z"/>
+      <path d="M346.44,153.31c-.58-1.02-.86-2.76-.86-5.2v-17.6c0-5.14-1.52-9.09-4.57-11.86-3.05-2.77-7.45-4.15-13.2-4.15-11.01,0-17.35,4.16-19,12.47h10.94c.35-1.72,1.02-3,2-3.86,1.21-1.05,3.1-1.58,5.69-1.58s4.65.75,5.88,2.25c1.22,1.5,1.83,3.85,1.83,7.05v2.4l-9.98.17c-6.18.11-10.81,1.4-13.9,3.87-3.09,2.47-4.63,6.06-4.63,10.78,0,4.32,1.21,7.69,3.62,10.09,2.41,2.4,5.85,3.6,10.32,3.6,3.45,0,6.44-.74,8.97-2.23,2.53-1.49,4.66-3.8,6.4-6.95h.25c.25,2.95,1.06,5.15,2.42,6.61,1.36,1.46,3.5,2.19,6.42,2.19,1.35,0,2.53-.08,3.56-.23,1.02-.15,2.18-.39,3.47-.69v-5.85c-.87.17-1.73.25-2.57.25-1.46,0-2.48-.51-3.05-1.54ZM335.13,142.13c0,2.11-.5,4.12-1.5,6.04-1,1.92-2.37,3.43-4.11,4.53-1.74,1.1-3.69,1.64-5.85,1.64-1.94,0-3.46-.58-4.57-1.73-1.11-1.15-1.66-2.85-1.66-5.1,0-1.88.36-3.4,1.09-4.55.73-1.15,1.78-2.01,3.16-2.57,1.38-.53,3.58-.84,6.61-.93l6.82-.13v2.78Z"/>
+      <path d="M367.53,152.68c-.8-1-1.2-2.59-1.2-4.78v-25.4h8.59v-7.16h-8.59v-10.53h-6.61l-1.87,10.53h-7.44v7.16h5.6v28.05c0,3.71.88,6.48,2.63,8.32,1.75,1.84,4.3,2.76,7.64,2.76s6.47-.42,9.22-1.26v-6.78c-1.85.39-3.23.59-4.13.59-1.77,0-3.05-.5-3.85-1.5Z"/>
+      <path d="M405.97,152.24c-1.61,1.43-3.62,2.15-6,2.15-3.34,0-5.85-1.36-7.52-4.09-1.67-2.72-2.51-6.85-2.51-12.38s.8-9.55,2.4-12.13c1.6-2.58,4.1-3.87,7.5-3.87,2.61,0,4.63.71,6.06,2.13,1.43,1.42,2.33,3.32,2.7,5.71l10.53-.59c-.84-4.58-2.95-8.16-6.32-10.76-3.37-2.6-7.62-3.9-12.76-3.9-6.74,0-11.93,2.07-15.58,6.21-3.65,4.14-5.48,10-5.48,17.58s1.82,13.25,5.45,17.33c3.64,4.09,8.81,6.13,15.52,6.13,3.54,0,6.7-.64,9.48-1.92,2.78-1.28,5.04-3.08,6.78-5.41,1.74-2.33,2.82-5.04,3.24-8.13l-10.49-.55c-.39,2.89-1.4,5.05-3.01,6.49Z"/>
+      <path d="M449.24,114.5c-3.4,0-6.28.76-8.65,2.27-2.37,1.52-4.36,3.93-5.96,7.24h-.17c.06-.73.11-1.57.15-2.53.04-.95.08-1.98.13-3.07.04-1.09.06-2.16.06-3.2v-13.69h-10.4v59.39h10.4v-25.23c0-3.96.94-7.17,2.82-9.62,1.88-2.46,4.38-3.69,7.5-3.69,2.92,0,5.08.97,6.46,2.91,1.39,1.94,2.08,4.93,2.08,8.97v26.66h10.4v-29.4c0-5.67-1.26-9.92-3.77-12.76-2.51-2.84-6.2-4.25-11.06-4.25Z"/>
+      <polygon points="473.18 160.91 484.17 160.91 484.17 138.38 507.11 138.38 507.11 129.75 484.17 129.75 484.17 110.16 511.35 110.16 511.35 101.57 473.18 101.57 473.18 160.91"/>
+      <rect x="517.52" y="115.34" width="10.4" height="45.57"/>
+      <rect x="517.52" y="101.57" width="10.4" height="8.63"/>
+      <path d="M569.8,118.6c-2.5-2.84-6.19-4.25-11.08-4.25-3.37,0-6.24.74-8.61,2.23-2.37,1.49-4.37,3.92-6,7.29h-.17c0-2.08-.46-8.52-.46-8.52h-9.6v45.46h10.4v-25.1c0-4.04.93-7.3,2.8-9.77,1.87-2.47,4.37-3.71,7.52-3.71,2.95,0,5.11.95,6.49,2.86,1.38,1.91,2.06,4.93,2.06,9.06v26.66h10.4v-29.4c0-5.7-1.25-9.97-3.75-12.8Z"/>
+      <g>
+        <path d="M464.45,109.58l-1.6-2.56h-1.09v2.56h-.84v-6.18h2.07c.7,0,1.23.16,1.61.47.38.31.57.74.57,1.3,0,.46-.13.84-.4,1.16-.27.31-.64.51-1.11.59l1.75,2.66h-.96ZM464.33,105.18c0-.36-.12-.63-.37-.82-.24-.19-.6-.28-1.05-.28h-1.15v2.28h1.18c.44,0,.78-.1,1.02-.31.24-.21.36-.49.36-.87Z"/>
+        <circle class="na2" cx="463.03" cy="106.49" r="4.95"/>
+      </g>
+    </g>
+    <g>
+      <polygon class="na0" points="141.59 157.62 141.59 85.09 204.23 121.35 141.59 157.62"/>
+      <polygon class="na3" points="220.72 164.21 220.72 91.68 158.08 127.94 220.72 164.21"/>
+      <line class="na0" x1="195.07" y1="116.05" x2="176.6" y2="105.36"/>
+    </g>
+  </g>
+  <rect class="na1" x="125.11" y="68.6" width="461.55" height="112.09" rx="7.26" ry="7.26"/>
+</svg></span>
+        <span class="logo logo-dark"><svg id="mfLogoD" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="245 462 592 156">
+  
+  <defs>
+    <style>
+      .nb0 {
+        stroke: #ededed;
+      }
+
+      .nb0, .nb1 {
+        fill: none;
+        stroke-linejoin: round;
+        stroke-width: 8.21px;
+      }
+
+      .nb1 {
+        stroke: #1be28c;
+      }
+
+      .nb2 {
+        fill: #ededed;
+      }
+    </style>
+  </defs>
+  <rect x="252.51" y="470.38" width="574.58" height="139.54" rx="9.04" ry="9.04"/>
+  <g>
+    <g>
+      <path class="nb2" d="M436.68,557.4c-.35,1.01-.73,2.22-1.13,3.62-.4,1.4-.8,2.81-1.21,4.25-.4,1.43-.76,2.74-1.07,3.93-.45-1.89-1.01-3.99-1.65-6.32-.65-2.32-1.28-4.6-1.91-6.84l-15.36-44.62h-18.19v73.87h12.16v-46.3c0-1.75-.05-3.95-.16-6.61-.1-2.66-.24-5.77-.42-9.33l5.3,17.98,15.36,44.25h9.65l15.26-44.25c.63-1.82,1.38-4.23,2.25-7.24.87-3.01,1.85-6.59,2.94-10.75-.14,3.22-.25,6.28-.34,9.2-.09,2.92-.13,5.16-.13,6.74v46.3h12.16v-73.87h-18.04l-15.47,45.98Z"/>
+      <path class="nb2" d="M528.04,575.83c-.72-1.28-1.07-3.43-1.07-6.48v-21.92c0-6.4-1.9-11.32-5.69-14.76-3.79-3.44-9.27-5.16-16.44-5.16-13.71,0-21.59,5.18-23.66,15.53h13.62c.44-2.14,1.27-3.74,2.49-4.81,1.5-1.31,3.86-1.97,7.08-1.97s5.79.94,7.31,2.8c1.52,1.87,2.28,4.8,2.28,8.78v2.99l-12.43.21c-7.69.14-13.46,1.75-17.3,4.82-3.85,3.08-5.77,7.55-5.77,13.42,0,5.38,1.5,9.57,4.51,12.56,3.01,2.99,7.29,4.48,12.85,4.48,4.3,0,8.02-.93,11.17-2.78,3.15-1.85,5.8-4.74,7.97-8.65h.31c.31,3.67,1.32,6.41,3.01,8.23,1.69,1.82,4.36,2.73,8,2.73,1.68,0,3.15-.1,4.43-.29,1.28-.19,2.72-.48,4.33-.87v-7.29c-1.08.21-2.15.31-3.2.31-1.82,0-3.09-.64-3.8-1.91ZM513.96,561.91c0,2.62-.62,5.13-1.86,7.52-1.24,2.39-2.95,4.27-5.11,5.64-2.17,1.36-4.6,2.04-7.29,2.04-2.41,0-4.31-.72-5.69-2.15-1.38-1.43-2.07-3.55-2.07-6.34,0-2.34.45-4.23,1.36-5.66.91-1.43,2.22-2.5,3.93-3.2,1.71-.66,4.46-1.05,8.23-1.15l8.49-.16v3.46Z"/>
+      <path class="nb2" d="M554.29,575.05c-1-1.24-1.49-3.22-1.49-5.95v-31.62h10.7v-8.91h-10.7v-13.11h-8.23l-2.33,13.11h-9.26v8.91h6.97v34.92c0,4.61,1.09,8.07,3.28,10.35,2.18,2.29,5.36,3.43,9.52,3.43s8.06-.52,11.48-1.57v-8.44c-2.31.49-4.02.73-5.14.73-2.2,0-3.8-.62-4.8-1.86Z"/>
+      <path class="nb2" d="M602.15,574.5c-2.01,1.78-4.5,2.67-7.47,2.67-4.16,0-7.28-1.69-9.36-5.09-2.08-3.39-3.12-8.53-3.12-15.41s1-11.88,2.99-15.1c1.99-3.22,5.1-4.82,9.33-4.82,3.25,0,5.77.88,7.55,2.65,1.78,1.77,2.9,4.13,3.36,7.1l13.11-.73c-1.05-5.7-3.67-10.16-7.86-13.4-4.19-3.23-9.49-4.85-15.89-4.85-8.39,0-14.86,2.58-19.4,7.73-4.54,5.16-6.82,12.45-6.82,21.89s2.26,16.49,6.79,21.57c4.53,5.09,10.97,7.63,19.32,7.63,4.4,0,8.34-.8,11.8-2.39,3.46-1.59,6.27-3.84,8.44-6.74,2.17-2.9,3.51-6.27,4.04-10.12l-13.06-.68c-.49,3.6-1.74,6.29-3.75,8.07Z"/>
+      <path class="nb2" d="M656.01,527.52c-4.23,0-7.82.94-10.77,2.83-2.95,1.89-5.43,4.89-7.42,9.02h-.21c.07-.91.13-1.96.18-3.15.05-1.19.1-2.46.16-3.83.05-1.36.08-2.69.08-3.98v-17.04h-12.95v73.93h12.95v-31.41c0-4.93,1.17-8.92,3.51-11.98,2.34-3.06,5.45-4.59,9.33-4.59,3.63,0,6.32,1.21,8.05,3.62,1.73,2.41,2.6,6.13,2.6,11.17v33.19h12.95v-36.6c0-7.06-1.56-12.36-4.69-15.89-3.13-3.53-7.72-5.3-13.76-5.3Z"/>
+      <polygon class="nb2" points="685.81 585.3 699.5 585.3 699.5 557.25 728.05 557.25 728.05 546.5 699.5 546.5 699.5 522.12 733.33 522.12 733.33 511.42 685.81 511.42 685.81 585.3"/>
+      <rect class="nb2" x="741.02" y="528.57" width="12.95" height="56.73"/>
+      <rect class="nb2" x="741.02" y="511.42" width="12.95" height="10.75"/>
+      <path class="nb2" d="M806.1,532.63c-3.11-3.53-7.71-5.3-13.79-5.3-4.19,0-7.77.93-10.72,2.78-2.95,1.85-5.44,4.88-7.47,9.07h-.21c0-2.59-.58-10.61-.58-10.61h-11.95v56.59h12.95v-31.25c0-5.03,1.16-9.09,3.49-12.16,2.32-3.08,5.44-4.61,9.36-4.61,3.67,0,6.36,1.19,8.07,3.57,1.71,2.38,2.57,6.13,2.57,11.27v33.19h12.95v-36.6c0-7.1-1.56-12.41-4.67-15.94Z"/>
+      <g>
+        <path class="nb2" d="M674.95,521.4l-2-3.19h-1.35v3.19h-1.04v-7.69h2.58c.87,0,1.53.19,2.01.58.47.39.71.93.71,1.62,0,.57-.17,1.05-.5,1.44-.33.39-.79.64-1.38.74l2.18,3.31h-1.2ZM674.8,515.92c0-.45-.15-.79-.46-1.02-.3-.23-.74-.35-1.31-.35h-1.43v2.84h1.47c.55,0,.97-.13,1.27-.38.3-.26.45-.62.45-1.08Z"/>
+        <path class="nb2" d="M673.18,523.92c-3.51,0-6.37-2.86-6.37-6.37s2.86-6.37,6.37-6.37,6.37,2.86,6.37,6.37-2.86,6.37-6.37,6.37ZM673.18,511.61c-3.28,0-5.94,2.67-5.94,5.94s2.67,5.94,5.94,5.94,5.94-2.67,5.94-5.94-2.67-5.94-5.94-5.94Z"/>
+      </g>
+    </g>
+    <g>
+      <polygon class="nb0" points="273.03 581.19 273.03 490.9 351.01 536.05 273.03 581.19"/>
+      <polygon class="nb1" points="371.53 589.4 371.53 499.11 293.55 544.26 371.53 589.4"/>
+      <line class="nb0" x1="339.6" y1="529.44" x2="316.61" y2="516.14"/>
+    </g>
+  </g>
+</svg></span>
+      </div>
+      <h1>Escaneá <em>en instantes</em> el perfil financiero y crediticio de la empresa que te interesa.</h1>
+      <p class="sub">Cargá un CUIT o nombre de empresa. Mientras traigo el file, contame qué te interesa: te devuelvo los destacados y respondo sobre la data.</p>
+    </div>
+    <div class="cuit-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#8CA0BC" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#8CA0BC" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="cuitInput" inputmode="numeric" placeholder="CUIT o nombre de empresa" autocomplete="off">
+    </div>
+    <div class="demo-lbl eyebrow">Historial de Consultas</div>
+    <div class="demo-cards" id="demoCards"></div>
+    <div class="home-cta">
+      <button class="btn btn-mf" id="goBtn" disabled>Escanear perfil financiero</button>
+    </div>
+  </div>
+
+  <!-- ============ FETCH / ELICITACIÓN ============ -->
+  <div class="screen" id="fetch">
+    <div class="fetch-head">
+      <button class="back" onclick="goHome()">← cancelar</button>
+      <div class="who">
+        <div>
+          <div class="eyebrow">Trayendo el file de</div>
+          <div class="n" id="fName">—</div>
+        </div>
+        <span class="chip-st st-info" id="fType">—</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="pbar"><i id="pFill"></i></div>
+        <div class="pstage"><span class="stg" id="pStage">Conectando al nodo…</span><span id="pPct">0%</span></div>
+      </div>
+    </div>
+    <div class="scroll" id="fetchScroll">
+      <div class="elicit-intro">
+        Mientras extraigo la carpeta, <b>contame qué vas a querer mirar</b>. Encolo tus preguntas, las clasifico contra lo que este preview trae, y te las respondo todas juntas apenas llega la data.
+      </div>
+      <div class="sugg-row" id="suggRow"></div>
+      <div class="queue-count" id="qCount" style="display:none">Cola · 0 preguntas</div>
+      <div id="tickets"></div>
+    </div>
+    <div class="composer">
+      <button class="clip" id="clipFetch" title="Sumar contexto o archivos"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 12.5l-8.5 8.5a6 6 0 01-8.5-8.5L12.5 4a4 4 0 015.7 5.7L9.7 18.2a2 2 0 01-2.9-2.9l7.8-7.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="n" id="clipFetchN" style="display:none">0</span></button>
+      <input id="elicitInput" placeholder="¿Qué querés saber de esta carpeta?">
+      <button id="elicitSend" aria-label="Encolar pregunta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12h14M13 6l6 6-6 6" stroke="#04110B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ============ BRIEF ============ -->
+  <div class="screen" id="brief">
+    <div class="brief-head">
+      <div class="row1">
+        <button class="back" onclick="goHome()">← nueva consulta</button>
+        <span class="chip-st st-ok" id="bReady">snapshot listo</span>
+      </div>
+      <div class="who">
+        <div class="n" id="bName">—</div>
+        <div class="c" id="bCuit">—</div>
+        <div class="freshness"><span class="dot ok"></span><span id="bFresh">—</span></div>
+      </div>
+      <div class="tabs">
+        <button class="tab on" data-tab="highlights">Destacados</button>
+        <button class="tab" data-tab="chat">Chat</button>
+        <button class="tab" data-tab="raw">File directo</button>
+      </div>
+    </div>
+    <div class="scroll" id="tab-highlights"></div>
+    <div class="scroll" id="tab-chat" style="display:none"><div id="chatlog"></div></div>
+    <div class="scroll" id="tab-raw" style="display:none"></div>
+    <div class="composer" id="chatComposer" style="display:none">
+      <button class="clip" id="clipChat" title="Sumar contexto o archivos"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 12.5l-8.5 8.5a6 6 0 01-8.5-8.5L12.5 4a4 4 0 015.7 5.7L9.7 18.2a2 2 0 01-2.9-2.9l7.8-7.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="n" id="clipChatN" style="display:none">0</span></button>
+      <input id="chatInput" placeholder="Preguntá sobre esta carpeta…">
+      <button class="mic" id="voiceBtn" title="Modo voz"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button id="chatSend" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12h14M13 6l6 6-6 6" stroke="#04110B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+  </div>
+
+  <!-- ============ FUENTES ADICIONALES ============ -->
+  <div class="sheet-veil" id="srcVeil">
+    <div class="sheet">
+      <h3>Sumar contexto a la carpeta</h3>
+      <p class="hint">Pegá texto, escribí una nota o adjuntá archivos (PDF, imágenes, TXT, CSV, JSON…). Se suman como fuente junto al snapshot y el chat las usa para responder.</p>
+      <textarea id="srcText" placeholder="Pegá o escribí acá lo que quieras sumar…"></textarea>
+      <div class="row">
+        <button class="btn btn-ghost" id="srcFileBtn" style="flex:1">Adjuntar archivo</button>
+        <button class="btn btn-mf" id="srcAddBtn" style="flex:1;padding:10px;font-size:13px">Sumar texto</button>
+      </div>
+      <input type="file" id="srcFile" multiple style="display:none">
+      <div id="srcList"></div>
+      <button class="btn btn-ghost" id="srcClose" style="margin-top:14px">Listo</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* =====================================================================
+   RESERVORIO — 3 snapshots reales (13-Jul-26) derivados de files MatchFin
+   Contrato: snapshot/1.0 — mismo esquema, distinta completitud
+===================================================================== */
+const RESERVOIR = {
+"30-50052945-4":{
+  cuit:"30-50052945-4", nombre:"AKZO NOBEL ARGENTINA S. A.", tipo:"empresa",
+  avatar:"AN", color:"#4EA0FF",
+  perfilCorto:"Industria · SA · 60 años",
+  datosBasicos:{
+    sector:"Industria", actividad:"Fabricación de pinturas, barnices y revestimientos, tintas de imprenta y masillas",
+    ubicacion:"Buenos Aires", tipoSocietario:"SA", antiguedad:"60 años", empleados:315,
+    facturacionEstimada:"Mayor a $180.734.125.024", proveedorEstado:"Sí", importador:"Sí", exportador:"No",
+    sujetoObligadoUIF:null, estadoCarpeta:"Carga en proceso (interna)"
+  },
+  snapshotFecha:"06-Jul-26",
+  semaforoEntidad:{version:5, fecha:"06-Jul-26", checks:[
+    {n:"Actividad superior a 4 años", e:"ok", v:"60 años"},
+    {n:"Deuda BCRA con atrasos > $100.000 (sit. 2)", e:"ok", v:"$0"},
+    {n:"Cheques rechazados sin pagar > $10.000 (24 m)", e:"ok", v:"$0"},
+    {n:"Cheques rechazados ya cubiertos > $100.000 (24 m)", e:"ok", v:"$0"},
+    {n:"Concursos y quiebras (últimos 5 años)", e:"ok", v:"0"},
+    {n:"Aportes patronales impagos", e:"ok", v:"Falso"},
+    {n:"Cheques rechazados sin pago de multa (últ. 30)", e:"ok", v:"0"},
+    {n:"Score Nosis", e:"ok", v:"552"},
+    {n:"VNEI impagos MAV ≥ $1", e:"ok", v:"$0"}
+  ]},
+  semaforoBalance:{version:1, fecha:"06-Jul-26", cargado:false, checks:[
+    "Endeudamiento ≤ 3","Liquidez ≥ 2","Deuda financiera / EBITDA ≤ 1","EBITDA / Intereses > 1,5",
+    "Resultado neto > 0","Distribución de dividendos ≤ 10% del resultado","Resultado neto > 3% s/ventas",
+    "Rentabilidad operativa ≥ 10%","Apalancamiento < 3","Margen neto ≥ 3%",
+    "DF corto plazo / Caja < 0,8","DF corto plazo / DF total ≤ 0,3","Ventas post-cierre +10%"
+  ].map(n=>({n, e:"sd", v:"Vacío"}))},
+  scoreNosis:552,
+  cheques:{limpio:true, detalle:"Sin cheques rechazados, sin fondos ni defectos formales en 24 meses. Sin multas impagas."},
+  deudaBCRA:{
+    corte:"2026-07-06", total:215457000, situacionMax:1, atrasoMax:0,
+    entidades:[
+      {n:"Citibank N.A.", sit:1, deuda:122652000, pct:"56,93%", rep:"2026-05"},
+      {n:"Banco Industrial S.A.", sit:1, deuda:75799000, pct:"35,18%", rep:"2026-05"},
+      {n:"American Express Argentina S.A.", sit:1, deuda:17006000, pct:"7,89%", rep:"2026-05"}
+    ],
+    historia:"Pico de ~$2.450 M en jul-2024 (BBVA y Santander concentraban el grueso), cancelación fuerte hacia sep-2024 y desde entonces banda estable de $100–350 M. Composición actual sin BBVA ni Santander."
+  },
+  balance:null, ventasPost:null, quant:null,
+  mav:{vivo:null, nota:"Sin riesgo vivo MAV informado"},
+  accionistas:null, relacionadas:null
+},
+"41-83293304-4":{
+  cuit:"41-83293304-4", nombre:"Bautista Pancho Monroy", tipo:"persona",
+  avatar:"BM", color:"#00DC8C",
+  perfilCorto:"Persona física · balance cargado",
+  datosBasicos:{
+    sector:"Sin Actividad AFIP", actividad:"Estudiante", ubicacion:"CABA",
+    tipoSocietario:null, antiguedad:null, empleados:null, facturacionEstimada:null,
+    proveedorEstado:null, importador:null, exportador:null,
+    sujetoObligadoUIF:"No", estadoCarpeta:"Carga en proceso (interna)"
+  },
+  snapshotFecha:"30-Jun-26",
+  semaforoEntidad:{version:4, fecha:"30-Jun-26", checks:[
+    {n:"Actividad superior a 4 años", e:"sd", v:"Vacío"},
+    {n:"Deuda BCRA con atrasos > $100.000 (sit. 2)", e:"ok", v:"$0"},
+    {n:"Cheques rechazados sin pagar > $10.000 (24 m)", e:"ok", v:"$0"},
+    {n:"Cheques rechazados ya cubiertos > $100.000 (24 m)", e:"ok", v:"$0"},
+    {n:"Concursos y quiebras (últimos 5 años)", e:"ok", v:"0"},
+    {n:"Aportes patronales impagos", e:"sd", v:"Vacío"},
+    {n:"Cheques rechazados sin pago de multa (últ. 30)", e:"ok", v:"0"},
+    {n:"Score Nosis", e:"ok", v:"678"}
+  ]},
+  semaforoBalance:{version:1, fecha:"30-Jun-26", cargado:true, checks:[
+    {n:"Endeudamiento ≤ 3", e:"ok", v:"0,19"},
+    {n:"Liquidez ≥ 2", e:"ok", v:"5,13"},
+    {n:"Deuda financiera / EBITDA ≤ 1", e:"sd", v:"Vacío"},
+    {n:"EBITDA / Intereses > 1,5", e:"sd", v:"Vacío"},
+    {n:"Resultado neto > 0", e:"ok", v:"$4.037.000"},
+    {n:"Distribución de dividendos ≤ 10%", e:"sd", v:"Vacío"},
+    {n:"Resultado neto > 3% s/ventas", e:"ok", v:"$4.037.000"},
+    {n:"Rentabilidad operativa ≥ 10%", e:"ok", v:"50,4%"},
+    {n:"Apalancamiento < 3", e:"ok", v:"0,19"},
+    {n:"Margen neto ≥ 3%", e:"ok", v:"40,37%"},
+    {n:"DF corto plazo / Caja < 0,8", e:"sd", v:"Vacío"},
+    {n:"DF corto plazo / DF total ≤ 0,3", e:"sd", v:"Vacío"},
+    {n:"Ventas post-cierre +10%", e:"ok", v:"$4.000.000"}
+  ]},
+  scoreNosis:678,
+  cheques:{limpio:true, detalle:"Sin cheques rechazados ni defectos formales informados a Nosis en 24 meses."},
+  deudaBCRA:{corte:null, total:0, situacionMax:null, atrasoMax:null, entidades:[], historia:"Sin deuda BCRA registrada en el preview."},
+  balance:{
+    cierre:"31-Dic-25", periodoMeses:12, unidad:"miles de $",
+    activoCorriente:5133, activoNoCorriente:1233, activoTotal:6366,
+    pasivoCorriente:1000, pasivoNoCorriente:0, pasivoTotal:1000, capital:5366,
+    aperturaAC:{disponibilidades:1000, inversiones:1000, creditos:200, bienesCambio:1000, otros:1933},
+    pasivoDetalle:"El único pasivo es deuda comercial corriente ($1.000). Deuda bancaria/financiera: $0.",
+    ventas:10000, ebitda:5040, resultadoFinal:4037,
+    indicadores:{endeudamiento:0.19, capitalTrabajo:4133, liquidez:5.13, liquidezAcida:4.13, solvencia:6.37, pnInmovilizaciones:4.35, ventasSobreActivo:1.57},
+    nota:"Valores de activos podrían estar a valor fiscal y no de mercado."
+  },
+  ventasPost:{
+    periodo:"Ene–Abr 2026", promedioMensual:1000, promedioAjustado:930.3, unidad:"miles de $",
+    meses:[{m:"Ene 2026",v:1000,a:972},{m:"Feb 2026",v:1000,a:944.6},{m:"Mar 2026",v:1000,a:913.7},{m:"Abr 2026",v:1000,a:890.7}],
+    lectura:"Nominalmente planas en $1.000k/mes; ajustadas por inflación caen ~8% entre enero y abril."
+  },
+  quant:{
+    fecha:"30-Jun-26", linea:0, clase:"Clase II (Nosis 678, banda >500)", puntajeRatios:"48% → Muy bueno → factor 75%",
+    r1:{v:800000, d:"80% del promedio mensual de ventas post-balance ($1.000.000)"},
+    r2:{v:806400, d:"16% del patrimonio neto ($5.366.000) como tope"},
+    r3:{v:0, d:"Mayor monto utilizado entre líneas bancarias vigentes: $0 (no posee líneas bancarias)"},
+    lectura:"Los dos primeros resultados dan ~$800k de cupo de referencia, pero la línea final queda en $0 porque el 3er resultado (uso real de líneas bancarias) es $0: sin historial bancario vigente que respalde."
+  },
+  mav:{vivo:null, nota:"Sin riesgo vivo MAV informado"},
+  accionistas:null, relacionadas:null
+},
+"20-13360255-1":{
+  cuit:"20-13360255-1", nombre:"Hector Pascual Badano", tipo:"persona",
+  avatar:"HB", color:"#F2B84B",
+  perfilCorto:"Monotributista · comercio",
+  datosBasicos:{
+    sector:"Comercio", actividad:"Venta al por menor de productos de almacén y dietética", ubicacion:"Buenos Aires",
+    tipoSocietario:null, antiguedad:null, empleados:null, facturacionEstimada:null,
+    proveedorEstado:"No", importador:"No", exportador:"No",
+    sujetoObligadoUIF:"No", estadoCarpeta:"Carga en proceso (interna)", condicion:"Jubilado / Monotributista"
+  },
+  snapshotFecha:"24-Jun-26",
+  semaforoEntidad:{version:4, fecha:"24-Jun-26", checks:[
+    {n:"Actividad superior a 4 años", e:"sd", v:"Vacío"},
+    {n:"Deuda BCRA con atrasos > $100.000 (sit. 2)", e:"ok", v:"$0"},
+    {n:"Cheques rechazados sin pagar > $10.000 (24 m)", e:"ok", v:"$0"},
+    {n:"Cheques rechazados ya cubiertos > $100.000 (24 m)", e:"ok", v:"$0"},
+    {n:"Concursos y quiebras (últimos 5 años)", e:"ok", v:"0"},
+    {n:"Aportes patronales impagos", e:"ok", v:"Falso"},
+    {n:"Cheques rechazados sin pago de multa (últ. 30)", e:"ok", v:"0"},
+    {n:"Score Nosis", e:"ok", v:"662"}
+  ]},
+  semaforoBalance:{version:1, fecha:"24-Jun-26", cargado:false, checks:[
+    "Endeudamiento ≤ 3","Liquidez ≥ 2","Deuda financiera / EBITDA ≤ 1","EBITDA / Intereses > 1,5",
+    "Resultado neto > 0","Distribución de dividendos ≤ 10%","Resultado neto > 3% s/ventas",
+    "Rentabilidad operativa ≥ 10%","Apalancamiento < 3","Margen neto ≥ 3%",
+    "DF corto plazo / Caja < 0,8","DF corto plazo / DF total ≤ 0,3","Ventas post-cierre +10%"
+  ].map(n=>({n, e:"sd", v:"Vacío"}))},
+  scoreNosis:662,
+  cheques:{limpio:true, detalle:"Sin cheques rechazados ni defectos formales en 24 meses."},
+  deudaBCRA:{
+    corte:"2026-04-30", total:53000, situacionMax:1, atrasoMax:0,
+    entidades:[{n:"Banco Provincia de Buenos Aires", sit:1, deuda:53000, pct:"100%", rep:"2026-04"}],
+    historia:"Credicuotas Consumo llegó a ~$800 mil en ene-2025 y amortizó a $0 hacia fin de 2025. Pico puntual de ~$740 mil con Banco Provincia en ene-2026, ya cancelado: hoy quedan $53 mil."
+  },
+  balance:null, ventasPost:null, quant:null,
+  mav:{vivo:null, nota:"Sin riesgo vivo MAV informado"},
+  accionistas:null, relacionadas:null
+}
+};
+
+/* =====================================================================
+   ESQUEMA — tópicos, detectores y disponibilidad por snapshot
+===================================================================== */
+const TOPICS = [
+  {id:"deudaBCRA", label:"Deuda BCRA", kw:["deuda","bcra","banco","bancos","bancaria","endeudamiento bancario","atraso","situacion","situación","mora"],
+    avail:s=> s.deudaBCRA && s.deudaBCRA.entidades.length ? "ok" : "partial",
+    note:s=> s.deudaBCRA && s.deudaBCRA.entidades.length ? null : "El preview no registra deuda BCRA para este CUIT — te lo confirmo igual como dato."},
+  {id:"balance", label:"Balance y ratios", kw:["balance","liquidez","solvencia","ebitda","margen","rentabilidad","patrimonio","capital de trabajo","activo","pasivo","apalancamiento","endeudamiento","resultado"],
+    avail:s=> s.balance ? "ok" : "missing",
+    note:s=> s.balance ? null : "Este preview no tiene balance cargado (las 13 variables figuran vacías). Puedo responder con semáforos, deuda BCRA y score."},
+  {id:"ventas", label:"Ventas post-cierre", kw:["ventas","facturacion","facturación","estacionalidad","ingresos"],
+    avail:s=> s.ventasPost ? "ok" : (s.datosBasicos.facturacionEstimada ? "partial" : "missing"),
+    note:s=> s.ventasPost ? null : (s.datosBasicos.facturacionEstimada ? "No hay vuelco de ventas mensuales; sí una facturación estimada anual." : "Sin datos de ventas en este preview.")},
+  {id:"quant", label:"Línea Quant", kw:["quant","linea","línea","cupo","cuanto le presto","monto","calificar","calificación"],
+    avail:s=> s.quant ? "ok" : "missing",
+    note:s=> s.quant ? null : "No hay Análisis Quant corrido para esta carpeta."},
+  {id:"cheques", label:"Cheques", kw:["cheque","cheques","rechazado","rechazados","sin fondos","multa"],
+    avail:()=>"ok", note:()=>null},
+  {id:"score", label:"Score Nosis", kw:["score","nosis","puntaje","clase"],
+    avail:()=>"ok", note:()=>null},
+  {id:"semaforo", label:"Semáforos", kw:["semaforo","semáforo","concurso","quiebra","aportes","previsional","aprobado","checks","alerta"],
+    avail:()=>"ok", note:()=>null},
+  {id:"mav", label:"Riesgo MAV", kw:["mav","riesgo vivo","vnei","mercado argentino de valores"],
+    avail:s=>"partial", note:s=> s.mav.nota + " — te lo puedo confirmar como negativo."},
+  {id:"societario", label:"Estructura societaria", kw:["accionista","accionistas","garante","garantes","relacionada","relacionadas","grupo","controlante","socios"],
+    avail:s=> s.accionistas||s.relacionadas ? "ok" : "missing",
+    note:s=> "Accionistas, garantes y entidades relacionadas figuran vacíos en este preview."},
+  {id:"basicos", label:"Perfil", kw:["sector","actividad","rubro","empleados","antiguedad","antigüedad","empresa","quien es","quién es","perfil","uif","sujeto obligado","importador","exportador","estado","proveedor"],
+    avail:()=>"ok", note:()=>null}
+];
+
+function classify(q, snap){
+  const ql = q.toLowerCase();
+  let hits = TOPICS.filter(t=> t.kw.some(k=> ql.includes(k)));
+  if(!hits.length) return {topics:[], status:"unknown", note:"No lo puedo mapear contra el esquema del preview de antemano — lo intento igual cuando llegue la data."};
+  // worst-of para el veredicto
+  let worst = "ok";
+  const notes = [];
+  hits.forEach(t=>{
+    const a = t.avail(snap);
+    if(a==="missing") worst = "missing";
+    else if(a==="partial" && worst!=="missing") worst = "partial";
+    const n = t.note(snap); if(n) notes.push(n);
+  });
+  return {topics:hits.map(t=>t.id), status:worst, note:notes[0]||null};
+}
+
+/* =====================================================================
+   SUGERENCIAS de elicitación por perfil (activa, pre-file: usa solo
+   datos livianos del CUIT — tipo y perfilCorto)
+===================================================================== */
+function suggestionsFor(snap){
+  if(snap.tipo==="empresa") return [
+    "¿Cómo viene la deuda bancaria?",
+    "¿Tiene cheques rechazados?",
+    "¿Qué dice el balance?",
+    "¿Hubo concursos o quiebras?"
+  ];
+  if(snap.balance) return [
+    "¿Cuánto le prestaría la línea Quant?",
+    "¿Cómo están liquidez y endeudamiento?",
+    "¿Las ventas crecen o caen?",
+    "¿Tiene deuda en el sistema?"
+  ];
+  return [
+    "¿Tiene deuda en el sistema?",
+    "¿Cómo viene el score?",
+    "¿Hay balance cargado?",
+    "¿Cheques rechazados?"
+  ];
+}
+
+/* =====================================================================
+   HIGHLIGHTS dirigidos — reglas sobre el snapshot + cola
+===================================================================== */
+const fmt$ = n => "$"+n.toLocaleString("es-AR");
+function buildHighlights(snap, queueTopics){
+  const H = [];
+  const asked = t => queueTopics.has(t);
+
+  // 1. Semáforo global
+  const se = snap.semaforoEntidad.checks, sb = snap.semaforoBalance.checks;
+  const all = se.concat(sb);
+  const ok = all.filter(c=>c.e==="ok").length, sd = all.filter(c=>c.e==="sd").length, bad = all.filter(c=>c.e==="bad").length;
+  H.push({topic:"semaforo", starred:asked("semaforo"),
+    tt:"Semáforo de carpeta", big:`${ok}<small> aprobados</small>${sd?` · <span style="color:var(--amber)">${sd}</span><small> sin datos</small>`:""}${bad?` · <span style="color:var(--red)">${bad}</span><small> rechazados</small>`:""}`,
+    strip:all.map(c=>c.e),
+    desc: bad? "Hay checks rechazados: revisar antes de avanzar." :
+          sd? (snap.semaforoBalance.cargado? "Sin rechazos. Los vacíos son variables de balance puntuales aún sin datos." : "Sin rechazos duros, pero <b>todas las variables de balance están vacías</b>: la carpeta no tiene estados contables cargados.")
+            : "Todos los checks de entidad y balance aprobados."});
+
+  // 2. Score
+  H.push({topic:"score", starred:asked("score"),
+    tt:"Score Nosis", big:`${snap.scoreNosis}`,
+    desc: snap.quant? `Encasilla en <b>${snap.quant.clase.split(" (")[0]}</b> para el Análisis Quant.` :
+      (snap.scoreNosis>500? "Banda >500: perfil crediticio bureau sin señales negativas." : "Revisar banda de clase para análisis.")});
+
+  // 3. Deuda BCRA
+  const d = snap.deudaBCRA;
+  if(d.entidades.length){
+    H.push({topic:"deudaBCRA", starred:asked("deudaBCRA"),
+      tt:`Deuda BCRA · corte ${d.corte}`, big:`${fmt$(d.total)}<small> · sit. ${d.situacionMax} · atraso 0</small>`,
+      table:d.entidades.map(e=>[e.n, fmt$(e.deuda)+" · "+e.pct]),
+      desc:`<b>Historia:</b> ${d.historia}`});
+  } else {
+    H.push({topic:"deudaBCRA", starred:asked("deudaBCRA"),
+      tt:"Deuda BCRA", big:`$0<small> registrado</small>`, desc:d.historia});
+  }
+
+  // 4. Balance (si hay) o alerta de vacío
+  if(snap.balance){
+    const b = snap.balance;
+    H.push({topic:"balance", starred:asked("balance"),
+      tt:`Balance ${b.cierre} (${b.unidad})`, big:`Liquidez ${b.indicadores.liquidez.toString().replace(".",",")}<small> · endeud. ${b.indicadores.endeudamiento.toString().replace(".",",")}</small>`,
+      table:[["Ventas / EBITDA / Rdo. final", `${b.ventas} / ${b.ebitda} / ${b.resultadoFinal}`],
+             ["Activo / Pasivo / Capital", `${b.activoTotal} / ${b.pasivoTotal} / ${b.capital}`],
+             ["Margen neto", "40,37%"]],
+      desc:`${b.pasivoDetalle} <b>Ojo:</b> ${b.nota}`});
+  } else {
+    H.push({topic:"balance", starred:asked("balance"),
+      tt:"Balance", big:`<span style="color:var(--amber)">No cargado</span>`,
+      desc:"Las 13 variables de balance figuran <b>vacías</b>. Para esta reunión: no hay ratios contables para citar; apoyarse en bureau, deuda BCRA y cheques."});
+  }
+
+  // 5. Ventas post-cierre
+  if(snap.ventasPost){
+    const v = snap.ventasPost;
+    H.push({topic:"ventas", starred:asked("ventas"),
+      tt:`Ventas post-cierre · ${v.periodo}`, big:`${v.promedioMensual}k<small>/mes nominal · ${v.promedioAjustado}k ajustado</small>`,
+      desc:v.lectura});
+  } else if(snap.datosBasicos.facturacionEstimada){
+    H.push({topic:"ventas", starred:asked("ventas"),
+      tt:"Facturación", big:`>$180.734 M<small> estimada anual</small>`,
+      desc:"Sin vuelco de ventas mensuales en el preview: solo estimación de facturación por perfil."});
+  }
+
+  // 6. Quant
+  if(snap.quant){
+    const q = snap.quant;
+    H.push({topic:"quant", starred:asked("quant"),
+      tt:`Línea Quant · ${q.fecha}`, big:`${fmt$(q.linea)}`,
+      table:[["1er resultado (ventas)", fmt$(q.r1.v)],["2do resultado (tope PN)", fmt$(q.r2.v)],["3er resultado (uso líneas)", fmt$(q.r3.v)]],
+      desc:q.lectura});
+  }
+
+  // 7. Perfil
+  const db = snap.datosBasicos;
+  const perfilBits = [db.sector, db.actividad, db.ubicacion, db.antiguedad, db.empleados?db.empleados+" empleados":null, db.condicion].filter(Boolean).join(" · ");
+  H.push({topic:"basicos", starred:asked("basicos"),
+    tt:"Perfil", big:``, descOnly:true,
+    desc:`<b>${perfilBits}</b>${db.proveedorEstado==="Sí"?" · Proveedor del Estado":""}${db.importador==="Sí"?" · Importador":""}. Sujeto Obligado UIF: ${db.sujetoObligadoUIF||"sin dato"}. Estado de carpeta: ${db.estadoCarpeta}.`});
+
+  // starred primero
+  H.sort((a,b)=> (b.starred?1:0)-(a.starred?1:0));
+  return H;
+}
+
+/* =====================================================================
+   CHAT — motor simulado local
+===================================================================== */
+/* Fallback determinístico: respuesta armada por tópico desde el snapshot */
+function fallbackAnswer(q, snap){
+  const c = classify(q, snap);
+  const t = c.topics[0];
+  const d = snap.deudaBCRA;
+  switch(t){
+    case "deudaBCRA":
+      if(d.entidades.length) return `Deuda BCRA total de ${fmt$(d.total)} al corte ${d.corte}, toda en situación 1 y sin atrasos. ${d.entidades.map(e=>`${e.n}: ${fmt$(e.deuda)} (${e.pct})`).join("; ")}. ${d.historia}`;
+      return `Este preview no registra deuda BCRA para el CUIT. ${d.historia}`;
+    case "balance":
+      if(snap.balance){const b=snap.balance; return `Balance al ${b.cierre} (en miles): activo ${b.activoTotal}, pasivo ${b.pasivoTotal} (solo deuda comercial), capital ${b.capital}. Liquidez ${b.indicadores.liquidez}, endeudamiento ${b.indicadores.endeudamiento}, margen neto 40,37%. ${b.nota}`;}
+      return "Este preview no tiene balance cargado: las 13 variables contables figuran vacías. Lo que sí hay: semáforos de entidad, score Nosis y deuda BCRA.";
+    case "ventas":
+      if(snap.ventasPost){const v=snap.ventasPost; return `Ventas post-cierre ${v.periodo}: ${v.promedioMensual}k/mes nominal, ${v.promedioAjustado}k ajustado. ${v.lectura}`;}
+      return snap.datosBasicos.facturacionEstimada? `No hay vuelco mensual de ventas; el preview estima facturación anual ${snap.datosBasicos.facturacionEstimada}.` : "Sin datos de ventas en este preview.";
+    case "quant":
+      if(snap.quant){const qn=snap.quant; return `Línea Quant calculada el ${qn.fecha}: ${fmt$(qn.linea)}. ${qn.r1.d} → ${fmt$(qn.r1.v)}; ${qn.r2.d} → ${fmt$(qn.r2.v)}; ${qn.r3.d}. ${qn.lectura}`;}
+      return "No hay Análisis Quant corrido para esta carpeta.";
+    case "cheques": return snap.cheques.detalle;
+    case "score": return `Score Nosis: ${snap.scoreNosis}.` + (snap.quant? ` Encasilla en ${snap.quant.clase}.`:"");
+    case "semaforo": {
+      const all = snap.semaforoEntidad.checks.concat(snap.semaforoBalance.checks);
+      const sd = all.filter(x=>x.e==="sd");
+      return `Semáforo: ${all.filter(x=>x.e==="ok").length} checks aprobados, ${sd.length} sin datos, 0 rechazados.` + (sd.length? ` Vacíos: ${sd.slice(0,4).map(x=>x.n).join("; ")}${sd.length>4?"…":""}.`:"");
+    }
+    case "mav": return snap.mav.nota + ".";
+    case "societario": return "Accionistas, garantes y entidades relacionadas figuran vacíos en este preview: no hay estructura societaria cargada para citar.";
+    case "basicos": {
+      const db = snap.datosBasicos;
+      return `${snap.nombre}: ${[db.sector,db.actividad,db.ubicacion,db.antiguedad,db.empleados?db.empleados+" empleados":null,db.condicion].filter(Boolean).join(", ")}. Sujeto Obligado UIF: ${db.sujetoObligadoUIF||"sin dato"}.`;
+    }
+    default: return "No pude mapear la pregunta contra el esquema de este preview. Probá reformular hacia deuda, balance, cheques, score, semáforos o la línea Quant." + (userSources.length? " Nota: tenés fuentes adjuntas; en esta versión simulada se muestran en el raw file, pero no modifican la respuesta automática.":"");
+  }
+}
+
+/* =====================================================================
+   FLUJO / UI
+===================================================================== */
+let snap = null, queue = [], chatHistory = [], fetchDone = false, fetchTimer = null;
+let userSources = []; // {name, kind:'text'|'image'|'pdf'|'unsupported', media, data, sent}
+
+const $ = id => document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $(id).classList.add("on");}
+
+/* --- reloj --- */
+setInterval(()=>{const d=new Date(); $("clock").textContent = String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");},1000);
+
+/* --- home --- */
+(function initHome(){
+  const wrap = $("demoCards");
+  Object.values(RESERVOIR).forEach(s=>{
+    const el = document.createElement("div");
+    el.className = "demo-card";
+    el.innerHTML = `<div class="avatar" style="background:${s.color}22;color:${s.color}">${s.avatar}</div>
+      <div><div class="nm">${s.nombre}</div><div class="mt">${s.cuit} · ${s.perfilCorto}</div></div>`;
+    el.onclick = ()=>{$("cuitInput").value = s.cuit; $("goBtn").disabled = false;};
+    wrap.appendChild(el);
+  });
+  $("cuitInput").addEventListener("input", e=>{
+    const v = e.target.value.trim();
+    $("goBtn").disabled = !Object.keys(RESERVOIR).some(c=> c===v || RESERVOIR[c].nombre.toLowerCase().includes(v.toLowerCase()) && v.length>3);
+  });
+  $("goBtn").onclick = ()=>{
+    const v = $("cuitInput").value.trim();
+    let key = RESERVOIR[v]? v : Object.keys(RESERVOIR).find(c=> RESERVOIR[c].nombre.toLowerCase().includes(v.toLowerCase()));
+    if(key) startFetch(RESERVOIR[key]);
+  };
+})();
+
+function goHome(){
+  if(typeof setVoice==='function') setVoice(false);
+  clearInterval(fetchTimer);
+  snap=null; queue=[]; chatHistory=[]; fetchDone=false;
+  userSources=[]; refreshSrcUI();
+  $("tickets").innerHTML=""; $("chatlog").innerHTML=""; $("cuitInput").value=""; $("goBtn").disabled=true;
+  show("home");
+}
+
+/* --- fetch + elicitación --- */
+const STAGES = [
+  [8,  "Autenticando nodo de servicio…"],
+  [22, "Navegando a la carpeta…"],
+  [40, "Extrayendo semáforos y bureau…"],
+  [58, "Leyendo deuda BCRA y cheques…"],
+  [74, "Buscando balance y Análisis Quant…"],
+  [88, "Normalizando snapshot/1.0…"],
+  [100,"Snapshot listo"]
+];
+function startFetch(s){
+  snap = s; queue = []; fetchDone = false;
+  $("fName").textContent = s.nombre;
+  $("fType").textContent = s.tipo==="empresa"?"empresa":"persona física";
+  $("tickets").innerHTML=""; $("qCount").style.display="none";
+  const sr = $("suggRow"); sr.innerHTML="";
+  suggestionsFor(s).forEach(txt=>{
+    const b = document.createElement("button"); b.className="sugg"; b.textContent=txt;
+    b.onclick = ()=>{enqueue(txt); b.remove();};
+    sr.appendChild(b);
+  });
+  show("fetch");
+  // simulación de scraping: ~14 s
+  let i = 0;
+  const step = ()=>{
+    if(i>=STAGES.length){onFetchDone(); return;}
+    const [pct, label] = STAGES[i];
+    $("pFill").style.width = pct+"%"; $("pPct").textContent = pct+"%"; $("pStage").textContent = label;
+    i++;
+    fetchTimer = setTimeout(step, 1700 + Math.random()*900);
+  };
+  step();
+}
+
+function enqueue(text){
+  if(!text.trim()) return;
+  if(fetchDone){ // ya llegó la data: mandar directo al chat
+    openBrief(); switchTab("chat"); sendChat(text); return;
+  }
+  const c = classify(text, snap);
+  queue.push({q:text, c});
+  const t = document.createElement("div");
+  const cls = c.status==="ok"?"t-ok": c.status==="missing"?"t-bad":"t-warn";
+  const chip = c.status==="ok"? `<span class="chip-st st-ok">✓ la voy a poder responder</span>`
+    : c.status==="missing"? `<span class="chip-st st-bad">✗ no está en este preview</span>`
+    : c.status==="partial"? `<span class="chip-st st-warn">◐ parcial</span>`
+    : `<span class="chip-st st-warn">? sin mapear</span>`;
+  t.className = "ticket "+cls;
+  t.innerHTML = `<div class="q">${esc(text)}</div><div class="verdict">${chip}${c.topics.length?`<span class="chip-st st-info">${c.topics.map(id=>TOPICS.find(x=>x.id===id).label).join(" · ")}</span>`:""}</div>${c.note?`<div class="note">${c.note}</div>`:""}`;
+  $("tickets").appendChild(t);
+  $("qCount").style.display="block";
+  $("qCount").textContent = `Cola · ${queue.length} pregunta${queue.length>1?"s":""} — se resuelven al llegar el snapshot`;
+  $("fetchScroll").scrollTop = $("fetchScroll").scrollHeight;
+}
+$("elicitSend").onclick = ()=>{enqueue($("elicitInput").value); $("elicitInput").value="";};
+$("elicitInput").addEventListener("keydown", e=>{if(e.key==="Enter"){enqueue(e.target.value); e.target.value="";}});
+
+function onFetchDone(){
+  fetchDone = true;
+  setTimeout(openBrief, 600);
+}
+
+/* --- brief --- */
+function openBrief(){
+  $("bName").textContent = snap.nombre;
+  $("bCuit").textContent = snap.cuit + " · solicitud en reservorio";
+  $("bFresh").textContent = "snapshot del " + snap.snapshotFecha + " · TTL 48 h";
+  renderHighlights(); renderRaw();
+  show("brief"); switchTab("highlights");
+  // resolver la cola en el chat
+  if(queue.length){
+    switchTabSoon = setTimeout(()=>{}, 0);
+    resolveQueue();
+  }
+}
+document.querySelectorAll(".tab").forEach(t=> t.onclick = ()=> switchTab(t.dataset.tab));
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(t=> t.classList.toggle("on", t.dataset.tab===name));
+  ["highlights","chat","raw"].forEach(n=>{$("tab-"+n).style.display = n===name? "block":"none";});
+  $("chatComposer").style.display = name==="chat"? "flex":"none";
+}
+
+function renderHighlights(){
+  const qt = new Set(queue.flatMap(x=>x.c.topics));
+  const H = buildHighlights(snap, qt);
+  const wrap = $("tab-highlights"); wrap.innerHTML="";
+  H.forEach((h,i)=>{
+    const el = document.createElement("div");
+    el.className = "hl-card"+(h.starred?" starred":"");
+    el.style.animationDelay = (i*60)+"ms";
+    let inner = `<div class="top"><div><div class="tt">${h.tt}</div>${h.big?`<div class="big">${h.big}</div>`:""}</div>${h.starred?`<span class="you-asked">★ te interesaba</span>`:""}</div>`;
+    if(h.strip) inner += `<div class="sema-strip">${h.strip.map(e=>`<div class="cell" style="background:${e==="ok"?"var(--mf)":e==="sd"?"var(--amber)":"var(--red)"}"></div>`).join("")}</div><div class="sema-legend"><span>■ aprobado</span><span style="color:var(--amber)">■ sin datos</span></div>`;
+    if(h.table) inner += `<table class="mini-table">${h.table.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`;
+    if(h.desc) inner += `<div class="desc">${h.desc}</div>`;
+    el.innerHTML = inner;
+    wrap.appendChild(el);
+  });
+  const cta = document.createElement("button");
+  cta.className="btn btn-ghost"; cta.style.marginTop="14px";
+  cta.textContent = queue.length? "Ver la cola resuelta en el chat →" : "Abrir chat sobre esta carpeta →";
+  cta.onclick = ()=> switchTab("chat");
+  wrap.appendChild(cta);
+}
+
+/* --- chat --- */
+function addMsg(cls, html){
+  const m = document.createElement("div"); m.className="msg "+cls; m.innerHTML = html;
+  $("chatlog").appendChild(m); $("tab-chat").scrollTop = $("tab-chat").scrollHeight;
+  return m;
+}
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+async function resolveQueue(){
+  addMsg("bot", `Llegó el snapshot de <b>${esc(snap.nombre)}</b>. Resuelvo lo que encolaste:`);
+  for(const item of queue){
+    addMsg("user", esc(item.q));
+    const typing = addMsg("bot typing", "consultando el file…");
+    const ans = fallbackAnswer(item.q, snap);
+    typing.remove();
+    addMsg("bot queued-a", `<span class="qtag">↳ de tu cola</span>${esc(ans)}<span class="src">fuente: snapshot ${snap.snapshotFecha} · ${snap.cuit}</span>`);
+    chatHistory.push({role:"user",content:item.q},{role:"assistant",content:ans});
+  }
+}
+
+async function sendChat(text){
+  if(!text.trim()) return;
+  addMsg("user", esc(text));
+  const typing = addMsg("bot typing", "consultando el file…");
+  const ans = fallbackAnswer(text, snap);
+  typing.remove();
+  addMsg("bot", `${esc(ans)}<span class="src">fuente: snapshot ${snap.snapshotFecha} · ${snap.cuit}</span>`);
+  chatHistory.push({role:"user",content:text},{role:"assistant",content:ans});
+  speak(ans);
+}
+$("chatSend").onclick = ()=>{sendChat($("chatInput").value); $("chatInput").value="";};
+$("chatInput").addEventListener("keydown", e=>{if(e.key==="Enter"){sendChat(e.target.value); e.target.value="";}});
+
+/* --- file directo --- */
+function kv(k,v){const empty = v===null||v===undefined||v==="Vacío"; return `<div class="raw-kv"><span class="k">${k}</span><span class="v${empty?" empty":""}">${empty?"vacío":v}</span></div>`;}
+function renderRaw(){
+  const w = $("tab-raw"); const db = snap.datosBasicos; let h = "";
+  h += `<div class="raw-sec"><div class="rh">Datos básicos</div>`;
+  h += kv("Sector", db.sector)+kv("Actividad", db.actividad)+kv("Ubicación", db.ubicacion);
+  if(db.tipoSocietario) h+= kv("Tipo societario", db.tipoSocietario)+kv("Antigüedad", db.antiguedad)+kv("Empleados", db.empleados)+kv("Facturación estimada", db.facturacionEstimada);
+  if(db.condicion) h+= kv("Condición", db.condicion);
+  h += kv("Proveedor del Estado", db.proveedorEstado)+kv("Importador", db.importador)+kv("Exportador", db.exportador)+kv("Sujeto Obligado (UIF)", db.sujetoObligadoUIF)+kv("Estado de carpeta", db.estadoCarpeta)+"</div>";
+
+  h += `<div class="raw-sec"><div class="rh">Semáforo · entidad principal (v${snap.semaforoEntidad.version} · ${snap.semaforoEntidad.fecha})</div>`;
+  snap.semaforoEntidad.checks.forEach(c=> h+= `<div class="raw-kv"><span class="k"><span class="dot ${c.e==="ok"?"ok":c.e==="sd"?"warn":"bad"}" style="display:inline-block;margin-right:7px"></span>${c.n}</span><span class="v${c.v==="Vacío"?" empty":""}">${c.v}</span></div>`);
+  h += "</div>";
+
+  h += `<div class="raw-sec"><div class="rh">Semáforo · variables de balance (v${snap.semaforoBalance.version})</div>`;
+  snap.semaforoBalance.checks.forEach(c=> h+= `<div class="raw-kv"><span class="k"><span class="dot ${c.e==="ok"?"ok":c.e==="sd"?"warn":"bad"}" style="display:inline-block;margin-right:7px"></span>${c.n}</span><span class="v${c.v==="Vacío"?" empty":""}">${c.v}</span></div>`);
+  h += "</div>";
+
+  const d = snap.deudaBCRA;
+  h += `<div class="raw-sec"><div class="rh">Deuda BCRA${d.corte?` · corte ${d.corte}`:""}</div>`;
+  if(d.entidades.length){ d.entidades.forEach(e=> h+= kv(`${e.n} (sit. ${e.sit})`, fmt$(e.deuda)+" · "+e.pct)); h+= kv("Total", fmt$(d.total)); }
+  else h += kv("Registros", null);
+  h += kv("Histórico", d.historia)+"</div>";
+
+  if(snap.balance){
+    const b = snap.balance;
+    h += `<div class="raw-sec"><div class="rh">Balance ${b.cierre} · ${b.unidad}</div>`;
+    h += kv("Activo corriente", b.activoCorriente)+kv("Activo no corriente", b.activoNoCorriente)+kv("Total activo", b.activoTotal);
+    h += kv("Pasivo corriente", b.pasivoCorriente)+kv("Total pasivo", b.pasivoTotal)+kv("Capital", b.capital);
+    h += kv("Ventas", b.ventas)+kv("EBITDA", b.ebitda)+kv("Resultado final", b.resultadoFinal);
+    Object.entries(b.indicadores).forEach(([k,v])=> h+= kv(k, String(v).replace(".",",")));
+    h += "</div>";
+  }
+  if(snap.ventasPost){
+    const v = snap.ventasPost;
+    h += `<div class="raw-sec"><div class="rh">Ventas post-cierre · ${v.periodo}</div>`;
+    v.meses.forEach(m=> h+= kv(m.m, `${m.v}k · aj. ${m.a}k`));
+    h += kv("Promedio / ajustado", `${v.promedioMensual}k / ${v.promedioAjustado}k`)+"</div>";
+  }
+  if(snap.quant){
+    const q = snap.quant;
+    h += `<div class="raw-sec"><div class="rh">Análisis Quant · ${q.fecha}</div>`;
+    h += kv("Línea Quant", fmt$(q.linea))+kv("Clase", q.clase)+kv("Puntaje ratios", q.puntajeRatios);
+    h += kv("1er resultado", fmt$(q.r1.v))+kv("2do resultado", fmt$(q.r2.v))+kv("3er resultado", fmt$(q.r3.v))+"</div>";
+  }
+  h += `<div class="raw-sec"><div class="rh">Otros</div>`;
+  h += kv("Cheques (24 m)", snap.cheques.limpio? "limpio":"con eventos")+kv("Riesgo vivo MAV", snap.mav.vivo)+kv("Accionistas y garantes", snap.accionistas)+kv("Entidades relacionadas", snap.relacionadas)+"</div>";
+  if(userSources.length){
+    h += `<div class="raw-sec"><div class="rh">Fuentes adicionales del usuario</div>`;
+    userSources.forEach(x=> h+= kv(x.name, x.kind==="text"? (x.data.length>60? x.data.slice(0,60)+"…" : x.data) : x.kind));
+    h += "</div>";
+  }
+  w.innerHTML = h;
+}
+
+/* =====================================================================
+   TEMA CLARO / OSCURO
+===================================================================== */
+const phoneEl = document.querySelector(".phone");
+$("themeBtn").onclick = ()=>{
+  const light = phoneEl.getAttribute("data-theme")==="light";
+  if(light) phoneEl.removeAttribute("data-theme"); else phoneEl.setAttribute("data-theme","light");
+};
+
+/* =====================================================================
+   FUENTES ADICIONALES — texto pegado, notas y archivos
+===================================================================== */
+const TEXT_EXT = ["txt","md","csv","json","xml","html","log","yaml","yml","tsv"];
+function refreshSrcUI(){
+  const n = userSources.length;
+  [["clipFetchN"],["clipChatN"]].forEach(([id])=>{
+    const el = $(id); if(!el) return;
+    el.style.display = n? "flex":"none"; el.textContent = n;
+  });
+  const list = $("srcList"); if(!list) return;
+  list.innerHTML = userSources.map((x,i)=>
+    `<div class="src-item"><div><div>${esc(x.name)}</div><div class="kd">${x.kind==="text"?"texto":x.kind==="image"?"imagen":x.kind==="pdf"?"pdf":"no legible"}</div></div><button class="rm" data-i="${i}">✕</button></div>`).join("");
+  list.querySelectorAll(".rm").forEach(b=> b.onclick = ()=>{userSources.splice(+b.dataset.i,1); refreshSrcUI(); if(snap) renderRaw();});
+}
+function openSheet(){ $("srcVeil").classList.add("on"); refreshSrcUI(); }
+["clipFetch","clipChat"].forEach(id=>{ const el=$(id); if(el) el.onclick = openSheet; });
+$("srcClose").onclick = ()=> $("srcVeil").classList.remove("on");
+$("srcVeil").addEventListener("click", e=>{ if(e.target===$("srcVeil")) $("srcVeil").classList.remove("on"); });
+
+$("srcAddBtn").onclick = ()=>{
+  const t = $("srcText").value.trim(); if(!t) return;
+  userSources.push({name:"Nota del usuario "+(userSources.filter(x=>x.kind==="text").length+1), kind:"text", data:t});
+  $("srcText").value=""; refreshSrcUI(); if(snap) renderRaw();
+};
+$("srcFileBtn").onclick = ()=> $("srcFile").click();
+$("srcFile").addEventListener("change", async e=>{
+  for(const f of e.target.files){
+    const ext = f.name.split(".").pop().toLowerCase();
+    if(f.type.startsWith("image/") && ["image/jpeg","image/png","image/gif","image/webp"].includes(f.type)){
+      userSources.push({name:f.name, kind:"image", media:f.type, data:await toB64(f), sent:false});
+    } else if(f.type==="application/pdf" || ext==="pdf"){
+      userSources.push({name:f.name, kind:"pdf", media:"application/pdf", data:await toB64(f), sent:false});
+    } else if(f.type.startsWith("text/") || TEXT_EXT.includes(ext)){
+      userSources.push({name:f.name, kind:"text", data:(await f.text()).slice(0,60000)});
+    } else {
+      userSources.push({name:f.name, kind:"unsupported", data:null});
+    }
+  }
+  e.target.value=""; refreshSrcUI(); if(snap) renderRaw();
+});
+const toB64 = f => new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(r.result.split(",")[1]); r.onerror=rej; r.readAsDataURL(f);});
+
+
+/* =====================================================================
+   MODO VOZ — dictado (SpeechRecognition) + lectura (speechSynthesis)
+===================================================================== */
+let voiceMode = false, rec = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function setVoice(on){
+  voiceMode = on;
+  $("voiceBtn").classList.toggle("on", on);
+  if(!on){ try{ if(rec) rec.abort(); }catch(e){} speechSynthesis.cancel(); }
+}
+$("voiceBtn").onclick = ()=>{
+  if(!SR){ addMsg("bot","Este navegador no soporta dictado por voz. El modo voz completo llega con el pipeline STT/TTS del producto; acá seguimos por texto."); return; }
+  setVoice(!voiceMode);
+  if(voiceMode){ addMsg("bot","Modo voz activado: hablá cuando quieras, te escucho. Leo las respuestas en voz alta. Tocá el micrófono de nuevo para volver a texto."); listen(); }
+};
+function listen(){
+  if(!voiceMode || !SR) return;
+  try{
+    rec = new SR(); rec.lang = "es-AR"; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.onresult = e => { const t = e.results[0][0].transcript; if(t && t.trim()) sendChat(t); };
+    rec.onerror = ()=>{}; 
+    rec.onend = ()=>{ if(voiceMode && !speechSynthesis.speaking) setTimeout(listen, 300); };
+    rec.start();
+  }catch(e){}
+}
+function speak(text){
+  if(!voiceMode) return;
+  try{
+    if(rec) rec.abort();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "es-AR"; u.rate = 1.04;
+    u.onend = ()=>{ if(voiceMode) setTimeout(listen, 250); };
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+</script>
+</body>
+</html>
+
+
